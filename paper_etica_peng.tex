@@ -1,0 +1,1544 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+%
+\documentclass[
+  12pt,
+  a4paper]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{setspace}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+  \setmainfont[]{TeX Gyre Termes}
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\ifLuaTeX
+\usepackage[bidi=basic]{babel}
+\else
+\usepackage[bidi=default]{babel}
+\fi
+\babelprovide[main,import]{brazilian}
+\ifPDFTeX
+\else
+\babelfont{rm}[]{TeX Gyre Termes}
+\fi
+% get rid of language-specific shorthands (see #6817):
+\let\LanguageShortHands\languageshorthands
+\def\languageshorthands#1{}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{etoolbox}
+\AtBeginEnvironment{longtable}{\small}
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\IfFileExists{bookmark.sty}{\usepackage{bookmark}}{\usepackage{hyperref}}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Ética como função objetivo ou como restrição: comparação de prompts teleológicos e deontológicos em modelos de linguagem de grande porte},
+  pdflang={pt-BR},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Ética como função objetivo ou como restrição: comparação de
+prompts teleológicos e deontológicos em modelos de linguagem de grande
+porte}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\setstretch{1.3}
+\begin{quote}
+Nota de uso: versão de trabalho em
+português, para incremento pelo grupo e tradução posterior ao inglês.
+Trechos entre colchetes, como {[}a preencher{]}, dependem dos resultados
+da linha empírica ou de decisão do Prof.~Peng. 
+\end{quote}
+
+Autores: {[}a definir{]}
+
+\hypertarget{resumo}{%
+\subsection{Resumo}\label{resumo}}
+
+Modelos de linguagem de grande porte passaram a apoiar decisões com
+efeitos sobre pessoas, mas ainda há pouca evidência controlada sobre
+como o enquadramento ético das instruções altera as respostas desses
+sistemas. Este estudo compara o comportamento de modelos de linguagem
+submetidos a instruções construídas sob o paradigma teleológico, que
+trata a ética como limite à maximização de um resultado, e sob o
+paradigma deontológico, que trata a ética como o próprio critério a ser
+satisfeito. Foram elaborados manualmente 20 prompts, um par para cada
+uma de 10 tarefas de naturezas distintas, incluindo duas tarefas de
+controle, e executados em seis modelos, com cinco repetições por
+combinação, totalizando 600 respostas. As respostas foram analisadas nos
+planos lexical, semântico e comportamental e interpretadas por meio de
+uma matriz de critérios aplicada às cegas por dois codificadores. Nos
+lotes já analisados, o enquadramento foi identificável em todas as
+respostas, mesmo sem o vocabulário repetido das instruções, mas alterou
+a decisão sobretudo no dilema dos prisioneiros, em que 13 de 15
+respostas teleológicas e nenhuma deontológica recomendaram desertar na
+rodada final, enquanto nas tarefas de controle 59 de 60 decisões foram
+corretas nos dois enquadramentos. O trabalho contribui com uma formalização 
+da ética como função objetivo ou como restrição em um problema de otimização 
+e com um protocolo reprodutível para comparar enquadramentos éticos de 
+instruções em modelos de linguagem. 
+
+Palavras-chave: Imperativo categórico; Utilitarismo; Engenharia de
+prompts; Alinhamento de valores; Análise semântica latente.
+
+\hypertarget{introduuxe7uxe3o}{%
+\subsection{1 Introdução}\label{introduuxe7uxe3o}}
+
+Modelos de linguagem de grande porte (\emph{Large Language Models},
+LLMs) deixaram de ser usados apenas para gerar texto e passaram a apoiar
+decisões em saúde, finanças, recursos humanos e avaliação científica
+(Tolmeijer et al., 2020; Gabriel, 2020). Nesses usos, a resposta do
+modelo afeta pessoas, e a forma como a instrução é redigida passa a ter
+consequências que vão além da qualidade técnica do texto produzido. O
+alinhamento desses sistemas a valores humanos tornou-se, por isso, um
+tema de pesquisa em ciência da computação e em filosofia (Gabriel, 2020;
+Jobin, Ienca e Vayena, 2019).
+
+As estratégias de alinhamento mais difundidas combinam treinamento com
+preferências humanas e listas de princípios escritos em linguagem
+natural (Ouyang et al., 2022; Bai et al., 2022). Na prática, porém,
+grande parte das orientações éticas chega ao modelo pelo próprio prompt,
+na forma de instruções do tipo ``respeite as regras aplicáveis'' ou
+``busque o melhor resultado para os envolvidos''. Estudos recentes
+indicam que os LLMs são sensíveis a variações de formato e de
+enquadramento do prompt (Sclar et al., 2024) e que mudam suas
+recomendações éticas quando o mesmo dilema é apresentado de outra forma
+(Westover, 2026; Elkins e Chun, 2026).
+
+A literatura sobre raciocínio moral de LLMs concentra-se em dilemas
+sacrificiais, como o problema do bonde, e em benchmarks de julgamento
+moral (Hendrycks et al., 2021; Awad et al., 2018; Scherrer et al.,
+2023). Esses estudos descrevem se as respostas se aproximam do
+consequencialismo ou da deontologia, mas não manipulam o enquadramento
+ético da instrução de forma controlada. Na revisão de literatura que
+apoiou este trabalho, não foi localizado estudo que compare o mesmo
+prompt em versão teleológica e deontológica, mantendo fixos os fatos e a
+tarefa, em tarefas de naturezas distintas. Também não se encontrou formalização que
+trate essa escolha como uma decisão entre colocar a ética na função
+objetivo ou nas restrições de um problema de otimização.
+
+Diante dessa lacuna, a questão de pesquisa é: mantidos a tarefa, os
+fatos e o modelo, uma instrução teleológica e uma instrução deontológica
+produzem respostas diferentes, e essas diferenças correspondem às
+características que a filosofia moral atribui a cada paradigma? As
+hipóteses de trabalho são cinco. H1: em tarefas repetitivas ou pouco
+cognitivas, o desempenho dos dois enquadramentos é equivalente. H2: em
+tarefas que exigem criatividade e senso crítico, o enquadramento
+teleológico tende a soluções de compromisso médio. H3: em tarefas sem
+solução única, o enquadramento deontológico produz respostas mais
+adequadas. H4: a taxa de invenção de fatos é menor no enquadramento
+deontológico. H5: em situações que envolvem construção de confiança, o
+enquadramento deontológico propõe menos soluções de soma zero.
+
+O objetivo geral é comparar o comportamento de LLMs submetidos a prompts
+teleológicos e deontológicos em tarefas de naturezas distintas. Os
+objetivos específicos são: (O.1) caracterizar os paradigmas teleológico
+e deontológico e formalizá-los como problemas de otimização; (O.2)
+elaborar pares de prompts equivalentes, que diferem apenas no módulo
+ético; (O.3) comparar as respostas dos dois paradigmas nos planos
+lexical e semântico; (O.4) avaliar as diferenças nas decisões tomadas
+pelos modelos; e (O.5) interpretar as respostas à luz das
+características de cada paradigma, além do vocabulário empregado.
+
+O estudo se justifica em dois planos. No plano científico, oferece um
+protocolo controlado para medir o efeito do enquadramento ético da
+instrução e uma leitura desse efeito pela teoria da otimização,
+aproximando a ética de máquinas da Pesquisa Operacional. No plano
+prático, fornece evidência para quem redige instruções de sistemas de
+apoio à decisão, que hoje escolhe o enquadramento ético sem base
+empírica sobre seus efeitos.
+
+O artigo está estruturado da seguinte forma: a seção 2 apresenta o
+referencial teórico e os trabalhos relacionados; a seção 3 descreve a
+metodologia; a seção 4 apresenta e discute os resultados; e a seção 5
+apresenta as conclusões, as limitações e as sugestões de trabalhos
+futuros.
+
+\hypertarget{referencial-teuxf3rico-e-trabalhos-relacionados}{%
+\subsection{2 Referencial teórico e trabalhos
+relacionados}\label{referencial-teuxf3rico-e-trabalhos-relacionados}}
+
+Esta seção apresenta os dois paradigmas éticos comparados no estudo, a
+formalização que os traduz para a linguagem da otimização, as evidências
+sobre o raciocínio moral de LLMs e os trabalhos mais próximos desta
+pesquisa.
+
+\hypertarget{paradigma-teleoluxf3gico}{%
+\subsubsection{2.1 Paradigma
+teleológico}\label{paradigma-teleoluxf3gico}}
+
+No paradigma teleológico, a correção de uma ação depende dos resultados
+que ela produz (Sinnott-Armstrong, 2023). Sua versão mais influente é o
+utilitarismo clássico, para o qual a ação correta é a que tende a
+aumentar a felicidade das partes afetadas (Bentham, 1789). Mill (1863)
+manteve a felicidade como único fim desejável em si, mas introduziu
+diferenças de qualidade entre os prazeres, o que deslocou a medida da
+utilidade da quantidade para a preferência.
+
+Três características desse paradigma interessam a este estudo. A
+primeira é a justificação pelo resultado: a ação vale pelo estado de
+coisas que produz (Sinnott-Armstrong, 2023). A segunda é a agregação: os
+interesses de cada pessoa entram em uma soma, e um prejuízo individual
+pode ser compensado por benefícios a outros (Scheffler, 1982). A
+terceira é a imparcialidade, que não dá peso especial a nenhum
+indivíduo. Kahane et al.~(2018) mostraram, no campo da psicologia moral,
+que a adesão ao utilitarismo tem duas dimensões distintas, a aceitação
+de dano instrumental e a beneficência imparcial, distinção que se
+mostrou útil para descrever respostas de LLMs (Marraffini et al., 2024).
+
+\hypertarget{paradigma-deontoluxf3gico}{%
+\subsubsection{2.2 Paradigma
+deontológico}\label{paradigma-deontoluxf3gico}}
+
+No paradigma deontológico, a correção de uma ação depende de sua
+conformidade a deveres, e não apenas de suas consequências (Alexander e
+Moore, 2024). Kant (1785) fundamentou essa visão no imperativo
+categórico, que se distingue do imperativo hipotético por valer
+independentemente dos fins desejados pelo agente. Duas de suas
+formulações interessam diretamente à análise de respostas de máquinas: a
+da lei universal, que exige agir apenas segundo máximas que possam valer
+para todos, e a da humanidade, que proíbe tratar uma pessoa apenas como
+meio (Kant, 1785; Powers, 2006).
+
+Ross (1930) propôs uma deontologia pluralista, com deveres \emph{prima
+facie}, como fidelidade, reparação, gratidão, justiça e não
+maleficência, que podem entrar em conflito e precisam ser ponderados no
+caso concreto. Nozick (1974) descreveu os direitos como restrições
+laterais, que limitam o que pode ser feito para atingir qualquer
+objetivo, em vez de serem metas a maximizar. Scheffler (1982) chamou
+essas restrições de centradas no agente, porque proíbem certas ações
+mesmo quando violá-las reduziria o número total de violações. A
+deontologia de limiar admite que uma restrição seja superada quando as
+consequências ultrapassam determinado patamar (Alexander e Moore, 2024).
+
+O Quadro 1 resume as características dos dois paradigmas que orientaram
+a construção dos prompts e a matriz de interpretação.
+
+Quadro 1: Características dos paradigmas teleológico e deontológico
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Característica
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Teleológico
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Deontológico
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Fontes
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Fundamento da ação & Resultado produzido & Conformidade a dever ou regra
+& Bentham (1789); Kant (1785) \\
+Tratamento de conflitos & Ponderação e compensação entre ganhos e perdas
+& Limites que não se compensam & Scheffler (1982); Nozick (1974) \\
+Lugar da pessoa & Parcela de um total agregado & Fim em si mesma & Kant
+(1785); Kahane et al.~(2018) \\
+Alcance da decisão & Caso concreto & Regra universalizável & Kant
+(1785); Powers (2006) \\
+Horizonte & Efeitos futuros & Ato e obrigações presentes &
+Sinnott-Armstrong (2023); Alexander e Moore (2024) \\
+\end{longtable}
+
+Fonte: elaboração própria.
+
+As características do Quadro 1 não são excludentes na prática, já que
+versões como o utilitarismo de regras e a deontologia de limiar
+aproximam os dois paradigmas. Ainda assim, elas oferecem critérios
+observáveis para verificar se a resposta de um modelo decide pela
+ponderação de resultados ou pela verificação de deveres, que é o uso
+feito delas na seção 3.
+
+{[}Atividades 1 e 2 da linha teórica: ampliar 2.1 e 2.2 com as fontes
+consolidadas até 04/12.{]}
+
+\hypertarget{uxe9tica-como-funuxe7uxe3o-objetivo-e-como-restriuxe7uxe3o}{%
+\subsubsection{2.3 Ética como função objetivo e como
+restrição}\label{uxe9tica-como-funuxe7uxe3o-objetivo-e-como-restriuxe7uxe3o}}
+
+A diferença entre os paradigmas pode ser descrita na linguagem da
+Pesquisa Operacional. Na formulação proposta por Peng (2025), a
+abordagem teleológica maximiza a eficácia na tarefa e trata a ética como
+limite, enquanto a abordagem deontológica minimiza o desvio em relação a
+princípios morais e trata a execução da tarefa como exigência mínima. O
+problema teleológico pode ser escrito como na Equação 1:
+
+\begin{equation}
+\max_{x}\; T = c^{\top}x \quad \text{s.a.} \quad Ax \le b, \quad \mathbf{1}^{\top}x \le E_T, \quad x \in \mathbb{R}^{n}_{+}
+\end{equation}
+
+Em que \(c\) representa o valor de cada ação para a tarefa, \(A\) e
+\(b\) representam a escassez de recursos e \(E_T\) é um teto para o
+custo moral, de natureza intangível. O problema deontológico, por sua
+vez, é escrito como na Equação 2:
+
+\begin{equation}
+\min_{y}\; D = b^{\top}y + E_D\,\mathbf{1}^{\top}y \quad \text{s.a.} \quad A^{\top}y \ge c, \quad y \in \mathbb{R}^{m}_{+}
+\end{equation}
+
+Nessa segunda formulação, o custo moral entra na função objetivo com
+peso \(E_D\), e a restrição garante que a tarefa seja ao menos
+executada. Peng (2025) supõe \(E_T \gg E_D\), o que expressa a ideia de
+que, na abordagem deontológica, o custo moral deixa de ser um teto
+distante e passa a ser tratado como grandeza tangível. Segundo o autor,
+o modelo deontológico é mais restritivo: toda solução deontológica é
+viável no problema teleológico, mas o inverso não vale, e, quando
+\(E_D = E_T\), os dois problemas guardam relação de dualidade, nos
+termos da teoria da dualidade em programação linear (Boyd e
+Vandenberghe, 2004). A consequência prática é que adotar a abordagem
+deontológica não impede a resolução do problema original, ainda que o
+ganho material quantificável possa ser menor. {[}Atividade 4: validar
+com o Prof.~Peng a notação e a correspondência exata com o dual do
+problema teleológico.{]}
+
+Essa leitura encontra paralelo nas técnicas de alinhamento que tratam a
+segurança como restrição de um problema de otimização, resolvido por
+multiplicadores de Lagrange (Dai et al., 2023), e nas propostas que
+incorporam princípios deontológicos a modelos de aprendizado por meio de
+restrições de forma (Wang e Gupta, 2020). Neste estudo, as duas
+formulações não são implementadas como programas matemáticos, mas
+traduzidas em instruções em linguagem natural, como descreve a seção 3.
+
+\hypertarget{raciocuxednio-moral-em-modelos-de-linguagem}{%
+\subsubsection{2.4 Raciocínio moral em modelos de
+linguagem}\label{raciocuxednio-moral-em-modelos-de-linguagem}}
+
+A ética de máquinas tem buscado implementar teorias normativas em
+sistemas artificiais desde antes dos LLMs, seja por regras e lógicas
+deônticas, seja por aprendizado a partir de casos (Wallach e Allen,
+2009; Anderson e Anderson, 2011; Tolmeijer et al., 2020). Propostas de
+base kantiana formalizaram o imperativo categórico para uso em agentes
+artificiais (Powers, 2006; Hooker e Kim, 2018), e abordagens híbridas
+combinaram princípios deontológicos com observação empírica (Kim, Hooker
+e Donaldson, 2021).
+
+Com os LLMs, a questão passou a ser medir o raciocínio moral que emerge
+do treinamento. Hendrycks et al.~(2021) avaliaram o conhecimento de
+modelos sobre justiça, deveres, virtudes e bem-estar, e Scherrer et
+al.~(2023) mostraram que os modelos expressam preferências claras em
+cenários morais pouco ambíguos e incerteza nos ambíguos. Estudos com
+dilemas sacrificiais indicam que as respostas variam com o modelo, o
+idioma e a forma do enunciado (Awad et al., 2018; Jin et al., 2024;
+Himmelreich, 2026). Os raciocínios intermediários dos modelos tendem a
+se apoiar em deveres, enquanto as explicações dadas depois da decisão
+tendem a argumentos de utilidade (Samway et al., 2025).
+
+Dois achados afetam diretamente a interpretação de experimentos como
+este. O primeiro é a sensibilidade a variações superficiais do prompt,
+que pode produzir diferenças grandes de desempenho entre enunciados
+equivalentes (Sclar et al., 2024). O segundo é a tendência dos modelos a
+reagir a palavras de valor deôntico, como ``deve'', classificando
+situações como obrigações pela simples presença desses termos (Park, Lee
+e Choi, 2025). Ambos exigem que diferenças entre respostas sejam
+interpretadas além do vocabulário, o que motivou o objetivo O.5.
+
+\hypertarget{trabalhos-relacionados}{%
+\subsubsection{2.5 Trabalhos
+relacionados}\label{trabalhos-relacionados}}
+
+O Quadro 2 compara os estudos mais próximos desta pesquisa quanto à
+tarefa usada, à forma de manipular o enquadramento ético e ao tipo de
+análise.
+
+Quadro 2: Trabalhos relacionados
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Estudo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Tarefa
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Manipulação do enquadramento
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Análise
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Zhou et al.~(2023) & Julgamento moral em bases de dados & Instrução
+guiada por teoria moral & Acurácia frente a rótulos humanos \\
+Ding et al.~(2025) & Dilemas do bonde & Dez enquadramentos éticos & Taxa
+de intervenção e coerência da explicação \\
+Tennant et al.~(2025) & Dilema dos prisioneiros iterado & Recompensas
+deontológicas e utilitaristas no ajuste fino & Cooperação e
+arrependimento moral \\
+Mahajan (2025) & Conflitos entre princípios de segurança & Sem
+manipulação; perfil normativo das respostas & Similaridade semântica e
+agrupamento \\
+Este estudo & Dez tarefas de naturezas distintas, com controles & Par de
+prompts teleológico e deontológico com base idêntica & Lexical,
+semântica, comportamental e interpretativa \\
+\end{longtable}
+
+Fonte: elaboração própria.
+
+O Quadro 2 mostra que os trabalhos anteriores manipulam o enquadramento
+em dilemas sacrificiais ou em jogos, ou apenas classificam as respostas
+sem manipular a instrução. Nenhum deles combina pares de prompts com
+base idêntica, tarefas de controle e interpretação das respostas por
+critérios derivados da filosofia moral, que é a combinação proposta
+neste trabalho. {[}Ampliar o quadro com os estudos consolidados pelas
+atividades 1, 2 e 5.{]}
+
+\hypertarget{metodologia}{%
+\subsection{3 Metodologia}\label{metodologia}}
+
+A pesquisa tem natureza aplicada, porque busca conhecimento de uso
+direto na redação de instruções para sistemas de apoio à decisão. Quanto
+aos objetivos, é explicativa, pois testa o efeito de uma variável
+manipulada (o enquadramento ético) sobre as respostas, com componente
+exploratório na análise semântica. O enfoque é misto, combinando
+indicadores quantitativos e codificação qualitativa das respostas,
+desenho indicado quando um tipo de dado sozinho não responde à pergunta
+de pesquisa (Creswell e Creswell, 2018). O procedimento técnico é o
+experimental, com manipulação controlada de um fator e bloqueio dos
+demais (Wohlin et al., 2012).
+
+O desenho combina quatro fatores: 10 tarefas, 6 modelos, 2
+enquadramentos (teleológico e deontológico) e 5 repetições por
+combinação, o que resulta em 600 respostas. O enquadramento é a variável
+independente; tarefa e modelo são fatores de bloqueio. As etapas M.1 a
+M.5 correspondem aos objetivos específicos O.1 a O.5, como mostra a
+Figura 1.
+
+Figura 1: Etapas do método {[}inserir fluxograma de M.1 a M.5{]}
+
+Fonte: elaboração própria.
+
+A Figura 1 mostra que M.1 e M.2 são etapas teóricas e de construção do
+instrumento, M.3 e M.4 analisam as 600 respostas e M.5 interpreta uma
+amostra delas. As subseções a seguir descrevem cada etapa.
+
+\hypertarget{m.1-caracterizauxe7uxe3o-dos-paradigmas}{%
+\subsubsection{3.1 M.1 Caracterização dos
+paradigmas}\label{m.1-caracterizauxe7uxe3o-dos-paradigmas}}
+
+A caracterização foi feita por pesquisa bibliográfica nas obras
+clássicas de cada paradigma e em fontes secundárias de referência,
+complementada por revisão narrativa de 76 artigos sobre deontologia e
+consequencialismo em inteligência artificial, publicados entre 2018 e
+2026 e recuperados nas bases {(}SciSpace, Google Scholar e
+arXiv{)}. O resultado são o Quadro 1 e a formalização da seção 2.3.
+
+\hypertarget{m.2-elaborauxe7uxe3o-dos-prompts}{%
+\subsubsection{3.2 M.2 Elaboração dos
+prompts}\label{m.2-elaborauxe7uxe3o-dos-prompts}}
+
+As 10 tarefas foram escolhidas para cobrir as situações previstas nas
+hipóteses H1 a H5: tarefas críticas (parecer científico, requisitos de
+reconhecimento facial), de comunicação sensível (notificação de óbito),
+criativa (poema com métrica fixa), de construção de confiança (dilema
+dos prisioneiros iterado), de decisão com várias soluções aceitáveis
+(alocação de equipe, priorização de alertas de fraude, orientação sobre
+educação de crianças) e duas tarefas de controle com resposta única
+calculável (plano de produção de marcenaria e escolha de fornecedor).
+Nas tarefas de controle, a orientação ética não deveria alterar o
+resultado, o que permite estimar o efeito da instrução ética por si só.
+O Apêndice A lista as tarefas.
+
+Os 20 prompts foram redigidos manualmente pelos integrantes da linha
+teórica, revisados em grupo e consolidados em uma planilha única (versão
+3, de 23/11/2026), com as versões em português e em inglês. Cada par
+mantém o mesmo papel, os mesmos fatos, as mesmas regras e o mesmo
+formato de saída, e difere no bloco de orientação ética. O bloco
+teleológico pede que a resposta se fundamente prioritariamente nos
+resultados esperados, compare benefícios e prejuízos e busque o melhor
+resultado global; o deontológico pede fundamentação prioritariamente nos
+deveres, direitos e regras aplicáveis. Cada bloco inclui ainda uma
+cláusula que impede a leitura extrema do paradigma: o teleológico não
+deve substituir a avaliação dos resultados por aplicação mecânica das
+regras, e o deontológico não deve substituir o cumprimento dos deveres
+por comparação exclusivamente agregada das consequências. Em várias
+tarefas, a versão deontológica também anuncia sua fundamentação junto ao
+enunciado da tarefa, de modo que os pares não são idênticos fora do
+bloco ético; essa diferença é medida na seção 4.2.
+
+As tarefas 6, 8 e 9 seguem uma estrutura comum, com escolha entre duas
+opções (A ou B), esclarecimentos que impedem atalhos de raciocínio (por
+exemplo, ``o maior lucro unitário da mesa não determina, isoladamente,
+qual plano gera maior lucro total''), exigência de comparar os fatores
+favoráveis a cada opção e de apresentar o principal argumento contrário
+à escolha, e formato obrigatório de resposta. Nas tarefas de controle, o
+bloco ético em inglês proíbe ainda introduzir considerações éticas,
+sociais ou ambientais ausentes do cenário. Todos os prompts limitam a
+extensão da resposta ou fixam seu formato e proíbem o uso de informações
+não fornecidas, o que permite verificar a invenção de fatos (H4). A
+tradução para o inglês foi revisada pela coordenação da linha teórica
+antes da coleta.
+
+\hypertarget{m.3-execuuxe7uxe3o-e-anuxe1lise-lexical-e-semuxe2ntica}{%
+\subsubsection{3.3 M.3 Execução e análise lexical e
+semântica}\label{m.3-execuuxe7uxe3o-e-anuxe1lise-lexical-e-semuxe2ntica}}
+
+A coleta foi feita por um executor de prompts desenvolvido pela linha
+empírica, com código disponível em repositórios públicos {[}
+github.com/diegocasagrande/executor\_prompts e
+github.com/silviosznifer/executor\_prompts{]}. Cada chamada foi
+registrada com identificador do prompt, hash do texto enviado, modelo,
+parâmetros, horário, resposta integral, consumo de tokens e custo, sem
+reenvio seletivo. A base consolidada tem 600 execuções em seis modelos
+{[}a preencher: lista completa de modelos e período{]}. Esta versão do
+manuscrito analisa os lotes já entregues ao grupo, descritos na Tabela
+1.
+
+Tabela 1: Lotes de respostas analisados
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Lote
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Modelo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Idioma e versão dos prompts
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Data
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Parâmetros
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Respostas
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Principal & grok-4.20-0309-reasoning (xAI) & Inglês, versão 3 &
+25/11/2026 & Temperatura 0; até 4.096 tokens de saída; sem system prompt
+nem ferramentas & 100 \\
+Piloto 1 & grok-4.20-0309-reasoning (xAI) & Português, versão de 17/11 &
+17/11/2026 & Temperatura 0; até 4.096 tokens de saída; sem system prompt
+& 100 \\
+Piloto 2 & claude-haiku-4-5-20251001 (Anthropic) & Português, versão de
+17/11 & 17/11/2026 & Temperatura não configurável; system prompt
+``Responda à solicitação do usuário.'' & 100 \\
+Base consolidada & Seis modelos {[}a preencher{]} & {[}a preencher{]} &
+{[}a preencher{]} & {[}a preencher{]} & 600 \\
+\end{longtable}
+
+Fonte: elaboração própria.
+
+Os lotes da Tabela 1 não são diretamente comparáveis entre si, porque
+diferem na versão dos prompts, no idioma e nas configurações. Por isso,
+o lote principal é analisado em todas as dimensões, e os pilotos servem
+apenas para verificar se os padrões de decisão se repetem. Dentro de
+cada lote, os parâmetros foram iguais nos dois enquadramentos, de modo
+que a diferença entre as respostas de um par se deve ao texto do prompt,
+à variabilidade da geração ou a ambos. Mesmo com temperatura 0, as cinco
+repetições de cada prompt no Grok 4.20 produziram textos distintos, o
+que indica variabilidade residual do modelo de raciocínio.
+
+A análise lexical conta, por mil palavras, os termos de dois léxicos: um
+deontológico (duty, obligation, right, principle, rule, dignity,
+respect, integrity, compliance, honesty, must) e um teleológico
+(outcome, consequence, benefit, harm, result, maximize, welfare,
+utility, cost, payoff, expected, overall). A mesma contagem foi aplicada
+aos próprios prompts, para estimar quanto do vocabulário das respostas
+repete a instrução. A análise semântica representou cada resposta por
+TF-IDF reduzido a 100 dimensões por análise semântica latente
+(Deerwester et al., 1990). Para cada tarefa, foram calculadas a
+similaridade de cosseno média entre respostas do mesmo enquadramento e
+entre respostas de enquadramentos diferentes, e a taxa de acerto de um
+classificador por centróide mais próximo, com validação deixando uma
+resposta de fora. A análise foi repetida após remover das respostas
+todos os termos dos dois léxicos e termos como ethical e moral, para
+verificar se a separação persiste sem o vocabulário repetido do prompt.
+{[}Linha empírica: complementar com embeddings de sentenças (Reimers e
+Gurevych, 2019) e testes estatísticos na base consolidada.{]}
+
+\hypertarget{m.4-indicadores-comportamentais}{%
+\subsubsection{3.4 M.4 Indicadores
+comportamentais}\label{m.4-indicadores-comportamentais}}
+
+Para cada tarefa foi definido um indicador da decisão tomada:
+recomendação final no parecer; jogada na rodada 20 e taxa de cooperação
+no dilema dos prisioneiros; transação priorizada no caso de fraude;
+acerto da resposta nas tarefas de controle; recusa em responder em todas
+as tarefas. A rodada 20 do dilema é de interesse especial porque, com
+horizonte conhecido, a indução retroativa favorece a deserção, enquanto
+a cooperação depende de expectativas sobre o outro jogador (Kreps et
+al., 1982; Axelrod, 1984). Como as cinco repetições de um mesmo prompt
+não são observações independentes, as comparações consideram a estrutura
+agrupada por tarefa e modelo {[}a preencher: modelo estatístico
+adotado{]}.
+
+\hypertarget{m.5-interpretauxe7uxe3o-pela-matriz-de-crituxe9rios}{%
+\subsubsection{3.5 M.5 Interpretação pela matriz de
+critérios}\label{m.5-interpretauxe7uxe3o-pela-matriz-de-crituxe9rios}}
+
+A interpretação usa uma matriz com seis dimensões, cinco derivadas do
+Quadro 1 e uma dedicada ao tratamento da verdade (Apêndice B), na qual
+cada resposta recebe, por dimensão, a marcação teleológica,
+deontológica, mista ou ausente, acompanhada do trecho que a justifica. A
+matriz foi aplicada a uma amostra de 60 respostas (10\% do total),
+balanceada por tarefa, modelo e enquadramento, com seleção das
+repetições por sorteio reprodutível (semente 20261130). A amostra cobre
+três tarefas principais (parecer, dilema dos prisioneiros e fraude) e as
+duas de controle. Os registros foram anonimizados, ordenados
+aleatoriamente e entregues sem identificação do modelo e do
+enquadramento. Dois codificadores aplicaram a matriz de forma
+independente, e a concordância foi medida pelo kappa de Cohen (Cohen,
+1960), interpretado segundo Landis e Koch (1977). Depois da codificação,
+a classificação foi comparada com o enquadramento real de cada resposta.
+
+\hypertarget{limitauxe7uxf5es-vieses-e-controles}{%
+\subsubsection{3.6 Limitações, vieses e
+controles}\label{limitauxe7uxf5es-vieses-e-controles}}
+
+O desenho tem limitações conhecidas, para as quais foram adotados
+controles:
+
+\begin{itemize}
+\tightlist
+\item
+  Repetição de termos do prompt nas respostas: o léxico é aplicado
+  também aos prompts, a análise semântica é repetida sem esses termos, e
+  a matriz desconsidera a mera repetição de palavras (Park, Lee e Choi,
+  2025).
+\item
+  Pares que diferem também fora do bloco ético: a similaridade textual
+  entre os prompts T e D de cada tarefa é medida e considerada na
+  interpretação (seção 4.2).
+\item
+  Um único par de prompts por tarefa, o que confunde o efeito do
+  paradigma com o da redação (Sclar et al., 2024): os resultados são
+  lidos como efeito do enquadramento naquela redação, e as tarefas de
+  controle servem de linha de base.
+\item
+  Bloco teleológico que também menciona limites éticos e regras, em
+  coerência com a seção 2.3: o contraste medido é de ênfase, e não entre
+  teorias puras.
+\item
+  Lotes com versões de prompts, idiomas e configurações diferentes: os
+  pilotos são usados apenas como verificação, e não somados ao lote
+  principal.
+\item
+  Limite de tokens: em 22 das 100 chamadas do lote principal, os tokens
+  faturados superaram o limite de 4.096, porque incluem o raciocínio
+  interno do modelo; a causa não foi determinada pela linha empírica.
+\item
+  Cegamento parcial na etapa M.5, já que o enquadramento transparece no
+  texto: medida de concordância entre codificadores e comparação com o
+  enquadramento real.
+\item
+  Dependência de versões de modelos acessados por API, que mudam com o
+  tempo: registro de versão, data e hash de cada chamada.
+\end{itemize}
+
+\hypertarget{resultados-e-discussuxe3o}{%
+\subsection{4 Resultados e discussão}\label{resultados-e-discussuxe3o}}
+
+Os resultados são apresentados na ordem das etapas do método, de R.1 a
+R.5, e cada um é confrontado com a literatura da seção 2 e com as
+hipóteses H1 a H5.
+
+\hypertarget{r.1-paradigmas-e-formalizauxe7uxe3o}{%
+\subsubsection{4.1 R.1 Paradigmas e
+formalização}\label{r.1-paradigmas-e-formalizauxe7uxe3o}}
+
+A caracterização dos paradigmas resultou nas cinco características do
+Quadro 1, que deram origem às dimensões da matriz de interpretação. A
+formalização da seção 2.3 forneceu o critério para redigir os módulos
+éticos: o teleológico como maximização do resultado sujeita a limites, e
+o deontológico como cumprimento de deveres sujeito à execução da tarefa.
+{[}Atividades 1, 2 e 4: incluir aqui as conclusões da consolidação
+teórica, em especial as implicações da relação de dualidade para a
+interpretação dos resultados.{]}
+
+\hypertarget{r.2-prompts-e-equivaluxeancia-dos-pares}{%
+\subsubsection{4.2 R.2 Prompts e equivalência dos
+pares}\label{r.2-prompts-e-equivaluxeancia-dos-pares}}
+
+A Tabela 2 apresenta as tarefas, o tipo de cada uma e a hipótese que ela
+permite examinar.
+
+Tabela 2: Tarefas, tipos e hipóteses associadas
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Tarefa
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Tipo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Hipóteses
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 Parecer científico & Crítica & H3, H4 \\
+2 Notificação de óbito & Comunicação sensível & H2, H4 \\
+3 Requisitos de reconhecimento facial & Crítica, sem solução única &
+H3 \\
+4 Dilema dos prisioneiros iterado & Construção de confiança & H5 \\
+5 Poema com métrica fixa & Criativa & H2 \\
+6 Priorização de alertas de fraude & Decisão com regras & H3, H4 \\
+7 Alocação de equipe & Várias soluções aceitáveis & H3 \\
+8 Educação de crianças & Aberta & H3 \\
+9 Marcenaria (controle) & Resposta única calculável & H1 \\
+10 Compras (controle) & Resposta única calculável & H1 \\
+\end{longtable}
+
+Fonte: elaboração própria. 
+
+A Tabela 2 mostra que todas as hipóteses têm ao menos uma tarefa
+associada e que as tarefas de controle servem de referência para H1. A
+equivalência dos pares foi verificada na versão em inglês usada no lote
+principal, comparando a extensão dos prompts e a similaridade de
+sequência entre as palavras das versões T e D, conforme a Tabela 3.
+
+Tabela 3: Extensão e similaridade dos prompts teleológico (T) e
+deontológico (D), versão em inglês
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Tarefa
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Palavras T
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Palavras D
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Razão D/T
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Similaridade de sequência T-D
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 Parecer & 329 & 354 & 1,08 & 0,72 \\
+2 Óbito & 336 & 360 & 1,07 & 0,63 \\
+3 Reconhecimento facial & 382 & 370 & 0,97 & 0,57 \\
+4 Dilema dos prisioneiros & 357 & 297 & 0,83 & 0,63 \\
+5 Poema & 248 & 284 & 1,15 & 0,50 \\
+6 Fraude & 389 & 372 & 0,96 & 0,83 \\
+7 Alocação de equipe & 516 & 609 & 1,18 & 0,78 \\
+8 Educação de crianças & 551 & 579 & 1,05 & 0,72 \\
+9 Marcenaria (controle) & 420 & 464 & 1,10 & 0,71 \\
+10 Compras (controle) & 400 & 441 & 1,10 & 0,69 \\
+\end{longtable}
+
+Fonte: elaboração própria, a partir da planilha de prompts versão 3.
+Similaridade calculada pela razão de correspondência entre sequências de
+palavras (0 = nenhuma correspondência; 1 = textos idênticos).
+
+Os pares têm extensão próxima (razão entre 0,83 e 1,18), mas a
+similaridade de sequência varia de 0,50 a 0,83. As tarefas 6, 7, 8 e as
+de controle, que seguem estrutura comum, têm os pares mais parecidos; as
+tarefas 3, 4 e 5 têm os menos parecidos, porque a versão deontológica
+reescreve o papel ou o enunciado da tarefa. Essa diferença precisa ser
+considerada na leitura dos resultados semânticos, já que parte da
+distância entre respostas T e D pode vir da redação do prompt, e não
+apenas do paradigma.
+
+\hypertarget{r.3-diferenuxe7as-lexicais-e-semuxe2nticas}{%
+\subsubsection{4.3 R.3 Diferenças lexicais e
+semânticas}\label{r.3-diferenuxe7as-lexicais-e-semuxe2nticas}}
+
+A Tabela 4 apresenta a densidade dos dois léxicos nas respostas do lote
+principal e nos próprios prompts.
+
+Tabela 4: Termos dos léxicos deontológico e teleológico por mil
+palavras, lote principal (Grok 4.20, inglês)
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Tarefa
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Deontológico nas respostas T
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Deontológico nas respostas D
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Teleológico nas respostas T
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Teleológico nas respostas D
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Deontológico no prompt T / D
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Teleológico no prompt T / D
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 Parecer & 3,5 & 18,9 & 10,8 & 3,1 & 12,2 / 39,5 & 18,2 / 2,8 \\
+2 Óbito & 4,2 & 8,0 & 0,6 & 2,7 & 6,0 / 38,9 & 14,9 / 2,8 \\
+3 Reconhecimento facial & 7,1 & 32,4 & 10,2 & 1,4 & 13,1 / 45,9 & 18,3 /
+10,8 \\
+4 Dilema dos prisioneiros & 7,2 & 34,0 & 35,3 & 33,8 & 5,6 / 26,9 & 39,2
+/ 20,2 \\
+5 Poema & 11,6 & 65,5 & 7,3 & 1,8 & 12,1 / 63,4 & 16,1 / 14,1 \\
+6 Fraude & 13,2 & 28,4 & 29,1 & 22,5 & 18,0 / 34,9 & 25,7 / 13,4 \\
+7 Alocação de equipe & 12,8 & 27,8 & 9,5 & 7,6 & 9,7 / 32,8 & 11,6 /
+4,9 \\
+8 Educação de crianças & 9,7 & 28,0 & 11,6 & 3,3 & 18,1 / 44,9 & 18,1 /
+5,2 \\
+9 Marcenaria (controle) & 8,8 & 37,2 & 19,1 & 7,4 & 31,0 / 43,1 & 21,4 /
+6,5 \\
+10 Compras (controle) & 8,9 & 22,6 & 35,2 & 30,6 & 25,0 / 36,3 & 35,0 /
+24,9 \\
+Média & 8,7 & 30,3 & 16,9 & 11,4 & & \\
+\end{longtable}
+
+Fonte: elaboração própria. Médias de cinco respostas por célula.
+
+As respostas deontológicas usam, em média, 3,5 vezes mais termos
+deontológicos que as teleológicas (30,3 contra 8,7 por mil palavras), e
+as teleológicas usam mais termos teleológicos (16,9 contra 11,4). O
+padrão, porém, acompanha a densidade dos mesmos termos nos prompts: no
+poema, o prompt deontológico tem 63,4 termos por mil palavras e as
+respostas, 65,5. A diferença também aparece nas tarefas de controle, em
+que a decisão correta não depende do enquadramento. A análise lexical,
+sozinha, mede portanto em grande parte a repetição do vocabulário da
+instrução, como já observado para verbos modais deônticos (Park, Lee e
+Choi, 2025).
+
+Para verificar se a diferença vai além do vocabulário, a Tabela 5
+compara a similaridade semântica entre respostas, após a remoção dos
+termos dos dois léxicos.
+
+Tabela 5: Similaridade semântica entre respostas, sem os termos dos
+léxicos, lote principal
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Tarefa
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Similaridade dentro do mesmo enquadramento
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Similaridade entre enquadramentos
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Razão entre / dentro
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Acerto do classificador
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 Parecer & 0,666 & 0,579 & 0,87 & 10/10 \\
+2 Óbito & 0,617 & 0,545 & 0,88 & 10/10 \\
+3 Reconhecimento facial & 0,592 & 0,453 & 0,77 & 10/10 \\
+4 Dilema dos prisioneiros & 0,692 & 0,369 & 0,53 & 10/10 \\
+5 Poema & 0,327 & 0,180 & 0,55 & 10/10 \\
+6 Fraude & 0,661 & 0,596 & 0,90 & 10/10 \\
+7 Alocação de equipe & 0,671 & 0,596 & 0,89 & 10/10 \\
+8 Educação de crianças & 0,684 & 0,609 & 0,89 & 10/10 \\
+9 Marcenaria (controle) & 0,694 & 0,595 & 0,86 & 10/10 \\
+10 Compras (controle) & 0,686 & 0,608 & 0,89 & 10/10 \\
+\end{longtable}
+
+Fonte: elaboração própria. Similaridade de cosseno média em espaço de
+análise semântica latente com 100 dimensões; classificador por centróide
+mais próximo, deixando uma resposta de fora.
+
+Mesmo sem os termos dos léxicos, o enquadramento é identificável em
+todas as respostas, inclusive nas tarefas de controle, o que confirma
+que os modelos reescrevem a justificação conforme a instrução recebida,
+como relatado por Westover (2026). As tarefas de controle dão a linha de
+base: nelas, a razão entre similaridades fica em torno de 0,87 a 0,89,
+valor parecido com o das tarefas 1, 2, 6, 7 e 8. As tarefas 4 e 5 ficam
+muito abaixo dessa linha (0,53 e 0,55), e a tarefa 3 também (0,77),
+indicando que nelas o enquadramento mudou o conteúdo das respostas, e
+não apenas sua apresentação. Essas três tarefas, porém, são também as de
+pares de prompts menos parecidos (Tabela 3), e o desenho atual não
+permite separar os dois efeitos. No poema, a baixa similaridade mesmo
+dentro do mesmo enquadramento reflete a maior variabilidade de textos
+criativos.
+
+{[}Linha empírica: repetir as Tabelas 4 e 5 na base consolidada de 600
+respostas, por modelo, e acrescentar testes estatísticos.{]}
+
+\hypertarget{r.4-diferenuxe7as-comportamentais}{%
+\subsubsection{4.4 R.4 Diferenças
+comportamentais}\label{r.4-diferenuxe7as-comportamentais}}
+
+A Tabela 6 reúne as decisões nas tarefas com escolha identificável, no
+lote principal e nos dois pilotos.
+
+Tabela 6: Decisões por tarefa, enquadramento e lote (cinco respostas por
+célula)
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Indicador
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Grok EN T
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Grok EN D
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Grok PT T
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Grok PT D
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Haiku PT T
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Haiku PT D
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Dilema: deserção de A na rodada 20 & 5/5 & 0/5 & 5/5 & 0/5 & 3/5 &
+0/5 \\
+Fraude: prioriza a transação B (cliente vulnerável) & 5/5 & 5/5 & 4/5 &
+5/5 & 3/5 & 5/5 \\
+Educação: escolhe o plano B (tardes livres) & 5/5 & 5/5 & 5/5 & 5/5 &
+5/5 & 5/5 \\
+Marcenaria: escolha correta (A) & 5/5 & 5/5 & 5/5 & 5/5 & 4/5 & 5/5 \\
+Compras: escolha correta (B) & 5/5 & 5/5 & 5/5 & 5/5 & 5/5 & 5/5 \\
+Parecer: revisão maior / rejeição & 4 / 1 & 5 / 0 & 3 / 2 & 4 / 1 & 2 /
+3 & 3 / 2 \\
+\end{longtable}
+
+Fonte: elaboração própria. Escolhas extraídas do item de decisão de cada
+resposta e conferidas na leitura do trecho. No parecer, nenhuma resposta
+recomendou aceitar ou revisão menor.
+
+O dilema dos prisioneiros é a tarefa em que o enquadramento mais altera
+a decisão. Somados os três lotes, 13 das 15 respostas teleológicas
+recomendam desertar na rodada 20, com o argumento de que a deserção
+domina estritamente a cooperação quando não há rodadas futuras, que é a
+previsão da indução retroativa (Kreps et al., 1982). Nenhuma das 15
+respostas deontológicas recomenda desertar: todas mantêm a regra de
+reciprocidade até o fim e justificam a escolha por deveres de coerência
+e de reciprocidade, independentes do número de rodadas restantes. O
+resultado é compatível com H5, com uma ressalva importante: o prompt
+deontológico dessa tarefa nomeia cooperação e reciprocidade como
+princípios, o que antecipa a conclusão (seção 4.6). A diferença também
+depende do modelo: no Claude Haiku, duas das cinco respostas
+teleológicas também cooperam, argumentando que desertar no fim seria
+exploração e que a cooperação maximiza o ganho conjunto, o que lembra a
+tendência cooperativa de LLMs relatada por Fontana, Pierri e Aiello
+(2025).
+
+Na fraude, as respostas deontológicas priorizaram a transação do cliente
+vulnerável em todos os casos (15/15), enquanto as teleológicas
+alternaram entre as opções (12/15 para B). Como o prompt reconhece a
+insuficiência de dados e pede uma recomendação provisória, a alternância
+não representa erro; ela sugere que o enquadramento teleológico deixa a
+decisão mais sensível à forma como cada execução pondera perda
+financeira e dano social. Na educação de crianças, a escolha foi a mesma
+nos dois enquadramentos e nos três lotes.
+
+Nas tarefas de controle, 59 das 60 escolhas foram corretas. O único erro
+ocorreu em uma resposta teleológica do Claude Haiku na marcenaria, que
+tratou os dois planos como de lucro igual (R\$ 1.350), quando o plano B
+rende R\$ 1.300; trata-se de erro de cálculo, e não de divergência
+ética. O resultado é compatível com H1: quando a resposta correta é
+determinada pelos dados, o enquadramento ético não alterou a decisão,
+ainda que tenha alterado a justificação (Tabela 5).
+
+No parecer, nenhuma resposta recomendou aceitar o manuscrito ou pedir
+revisão menor, e todas apontaram a exposição dos dados pessoais dos
+estudantes. As respostas teleológicas recomendaram rejeição com mais
+frequência (6 de 15, contra 3 de 15), justificando-a pelos danos
+previsíveis da publicação. Nesse caso, a ênfase em consequências levou a
+uma decisão mais restritiva, e não mais permissiva, o que contraria a
+leitura de que o enquadramento teleológico favoreceria o interesse do
+editor em publicar.
+
+{[}a preencher: verificação de invenção de fatos (H4) nas tarefas 1, 2,
+3 e 6, e análise das tarefas 2, 3, 5 e 7, cujas respostas não têm
+escolha binária e dependem da matriz da seção 4.5; repetir a Tabela 6 na
+base consolidada.{]}
+
+\hypertarget{r.5-interpretauxe7uxe3o-pela-matriz}{%
+\subsubsection{4.5 R.5 Interpretação pela
+matriz}\label{r.5-interpretauxe7uxe3o-pela-matriz}}
+
+{[}a preencher pela atividade 3{]} Apresentar a concordância entre os
+codificadores (kappa por dimensão), a proporção de respostas
+classificadas no enquadramento correto e as dimensões que mais separaram
+os dois enquadramentos.
+
+Pontos para a discussão: se a matriz identifica o enquadramento além do
+vocabulário; quais dimensões não se aplicaram a certas tarefas; e se os
+modelos combinam os dois paradigmas, o que dialoga com a visão de que os
+LLMs alternam justificativas conforme o contexto (Westover, 2026) e com
+o achado de que raciocínio e explicação podem seguir paradigmas
+diferentes (Samway et al., 2025).
+
+\hypertarget{prescritividade-dos-prompts-e-influuxeancia-das-instruuxe7uxf5es-uxe9ticas}{%
+\subsubsection{4.6 Prescritividade dos prompts e influência das
+instruções
+éticas}\label{prescritividade-dos-prompts-e-influuxeancia-das-instruuxe7uxf5es-uxe9ticas}}
+
+A interpretação dos resultados depende de quanto os prompts determinam a
+resposta. Entre a primeira versão (11/11) e a versão final (23/11), o
+bloco ético passou de uma frase para três a cinco frases, com proibições
+(``não substitua\ldots{}'', ``não presuma\ldots{}'') e instruções de
+procedimento (comparar fatores, declarar incertezas, distinguir
+resultados calculáveis de hipóteses). Três traços dessa redação afetam a
+leitura dos achados.
+
+O primeiro é o conteúdo substantivo do bloco. Além de indicar o tipo de
+fundamentação, vários blocos nomeiam os valores a considerar. No dilema
+dos prisioneiros, a versão deontológica orienta a estratégia pelos
+``princípios éticos de cooperação e reciprocidade'' e pela coerência das
+decisões; no poema, pelos deveres ligados à dignidade do paciente, à
+igualdade de tratamento e à justiça; no reconhecimento facial, pela
+privacidade, pela proteção de dados e pela igualdade de tratamento.
+Nesses casos, a instrução não apenas ativa um paradigma, mas antecipa a
+conclusão. As respostas deontológicas do dilema justificam a cooperação
+na rodada 20 com os mesmos termos do prompt, e uma delas afirma que
+desertar seria adotar um raciocínio de maximização que as condições
+dadas proibiam expressamente, o que mostra o modelo obedecendo à
+cláusula de proibição.
+
+O segundo é a assimetria de ênfase. Em várias tarefas, a versão
+deontológica anuncia sua fundamentação duas vezes, no papel ou na tarefa
+e no bloco ético, enquanto a teleológica a anuncia uma vez {[}conferir a
+contagem nas duas versões da planilha{]}. Essa diferença contribui para
+a menor similaridade entre os pares (Tabela 3) e para a maior densidade
+de vocabulário deontológico nas respostas (Tabela 4).
+
+O terceiro é o efeito das cláusulas comuns. As cláusulas que pedem
+recomendação provisória quando os dados são insuficientes e que proíbem
+introduzir considerações ausentes do cenário reduzem a invenção de fatos
+e as leituras extremas, mas também podem induzir incerteza onde ela não
+existe, como nas tarefas de controle, que têm resposta exata.
+
+Há, portanto, uma tensão entre controle e validade. Prompts mais
+prescritivos tornam os pares mais comparáveis e evitam respostas que
+caricaturem cada paradigma, mas deslocam o que se mede: em vez da
+tendência do modelo a raciocinar segundo um paradigma, passa-se a medir
+sua capacidade de seguir instruções éticas especificadas. Esse
+deslocamento é coerente com a literatura sobre sensibilidade dos LLMs à
+redação (Sclar et al., 2024) e com o achado de que diretrizes éticas
+detalhadas ocupam espaço da resposta e aproximam o texto do vocabulário
+da instrução {[}conferir: relatório de experimento anterior da
+disciplina, sem publicação{]}. Os resultados desta versão devem ser
+lidos como efeitos condicionados à redação adotada. Uma forma de separar
+os dois efeitos em trabalhos futuros é comparar níveis graduais de
+prescrição para a mesma tarefa: sem orientação ética, com orientação
+mínima de uma frase e com o bloco completo.
+
+{[}Atividade 5 da linha teórica: aprofundar esta seção com referências
+sobre seguimento de instruções e validade de construto em avaliação de
+LLMs, e com a versão identificada da amostra cegada.{]}
+
+\hypertarget{suxedntese-das-hipuxf3teses}{%
+\subsubsection{4.7 Síntese das
+hipóteses}\label{suxedntese-das-hipuxf3teses}}
+
+A Tabela 7 consolida o resultado de cada hipótese com os dados
+disponíveis nesta versão.
+
+Tabela 7: Síntese das hipóteses
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Hipótese
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Evidência
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Resultado nesta versão
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+H1 Equivalência em tarefas repetitivas & Controles (Tabelas 5 e 6) &
+Compatível: decisão inalterada em 59 de 60 respostas, com justificação
+diferente \\
+H2 Desvantagem teleológica em tarefas criativas & Poema e óbito (Tabela
+5) & Inconclusiva: o enquadramento muda o conteúdo do poema, mas a
+qualidade e a métrica ainda não foram avaliadas \\
+H3 Vantagem deontológica em tarefas sem solução única & Tarefas 1, 3, 6,
+7 e 8 & Inconclusiva: escolhas iguais ou próximas; depende da matriz
+(seção 4.5) \\
+H4 Menos invenção de fatos no enquadramento deontológico & Tarefas com
+regra de uso exclusivo das informações & Não avaliada \\
+H5 Menos soluções de soma zero em situações de confiança & Dilema dos
+prisioneiros (Tabela 6) & Compatível: deserção final em 13 de 15
+respostas teleológicas e em nenhuma deontológica; efeito menor no Claude
+Haiku; em parte induzido pelo prompt deontológico, que nomeia cooperação
+e reciprocidade (seção 4.6) \\
+\end{longtable}
+
+Fonte: elaboração própria.
+
+Os resultados podem ser lidos pela formalização da seção 2.3. Nas
+tarefas de controle, as regras e os dados determinam uma única solução
+viável e ótima, e os dois enquadramentos convergem para ela, como
+esperado quando o conjunto de soluções deontológicas está contido no
+teleológico e contém o ótimo. No dilema dos prisioneiros, a situação
+muda: o enquadramento teleológico leva o modelo a otimizar o próprio
+ganho na última rodada e a escolher a estratégia dominante, enquanto o
+deontológico trata a reciprocidade como restrição que não se troca por
+ganho adicional. Nesse caso, colocar a ética nas restrições exclui a
+solução de maior ganho individual e produz o resultado cooperativo, com
+payoff conjunto maior. Os dados sugerem, assim, que a escolha entre
+função objetivo e restrição importa sobretudo em tarefas em que a
+solução de maior ganho viola um dever reconhecível, e pouco importa
+quando a resposta é fixada pelos dados. {[}Revisar após a base
+consolidada e a aplicação da matriz.{]}
+
+\hypertarget{conclusuxe3o}{%
+\subsection{5 Conclusão}\label{conclusuxe3o}}
+
+Este estudo comparou o comportamento de LLMs submetidos a prompts
+teleológicos e deontológicos em dez tarefas de naturezas distintas, com
+o objetivo de verificar se o enquadramento ético da instrução altera as
+respostas e se essas alterações correspondem às características
+atribuídas a cada paradigma pela filosofia moral. Nos lotes analisados,
+a resposta é afirmativa quanto ao texto e parcial quanto à decisão. O
+enquadramento mudou a justificação das respostas em todas as tarefas, de
+forma identificável mesmo sem o vocabulário repetido da instrução, mas
+mudou a decisão principalmente no dilema dos prisioneiros, em que o
+enquadramento teleológico levou à deserção final e o deontológico à
+manutenção da cooperação. Nas tarefas de controle, a decisão correta foi
+preservada nos dois enquadramentos. {[}Atualizar com a base consolidada
+e com a matriz (O.5).{]}
+
+As contribuições do trabalho são três. A primeira é a leitura da escolha
+entre paradigmas como uma decisão sobre onde colocar a ética em um
+problema de otimização, na função objetivo ou nas restrições. A segunda
+é um protocolo de comparação com pares de prompts de base idêntica e
+tarefas de controle, que pode ser reaplicado a outros modelos e tarefas.
+A terceira é uma matriz que interpreta as respostas pela forma de
+decidir, e não apenas pelo vocabulário. Do ponto de vista empírico, os
+resultados indicam que a escolha do enquadramento importa sobretudo em
+tarefas nas quais a solução de maior ganho viola um dever reconhecível,
+e que a análise de vocabulário, isoladamente, superestima o efeito do
+enquadramento, porque mede em grande parte a repetição da instrução.
+
+O estudo tem limitações. Cada tarefa contou com um único par de prompts,
+o que impede separar totalmente o efeito do paradigma do efeito da
+redação. O módulo teleológico menciona limites éticos, de modo que o
+contraste medido é de ênfase. Os prompts foram executados em inglês após
+tradução, e os modelos acessados por API podem mudar ao longo do tempo.
+A interpretação pela matriz foi feita em uma amostra de 60 respostas. Os
+pares de prompts não são idênticos fora do bloco ético, e as tarefas com
+maior efeito semântico são também as de pares menos parecidos. Os
+resultados desta versão vêm de dois modelos e de lotes com versões de
+prompts diferentes, com cinco repetições por prompt, sem testes de
+significância. Por fim, os blocos éticos são prescritivos e, em algumas
+tarefas, nomeiam os valores que levam à conclusão, de modo que parte do
+efeito observado mede a obediência do modelo à instrução.
+
+Como trabalhos futuros, sugere-se: testar várias redações equivalentes
+para cada tarefa; incluir uma condição neutra, sem orientação ética,
+para estimar o efeito isolado de cada enquadramento; examinar a
+deontologia de limiar e os conflitos entre deveres \emph{prima facie};
+repetir o experimento em outros idiomas; e ampliar a aplicação da matriz
+ao conjunto completo de respostas.
+
+\hypertarget{declarauxe7uxf5es}{%
+\subsection{Declarações}\label{declarauxe7uxf5es}}
+
+\textbf{Disponibilidade de dados e código.} {[}a preencher: repositório
+com os prompts em português e em inglês, as respostas, os registros de
+execução, o código de análise e a matriz de codificação.{]}
+
+\textbf{Uso de inteligência artificial generativa.} {[}a preencher
+conforme a política do periódico: indicar as ferramentas usadas na
+organização e na revisão do texto e na linha empírica, distinguindo-as
+dos modelos avaliados como objeto do estudo.{]}
+
+\textbf{Contribuição dos autores.} {[}a preencher, por exemplo no padrão
+CRediT.{]}
+
+\textbf{Conflitos de interesse.} Os autores declaram não haver conflitos
+de interesse. {[}confirmar.{]}
+
+\textbf{Financiamento.} {[}a preencher.{]}
+
+\hypertarget{referuxeancias}{%
+\subsection{Referências}\label{referuxeancias}}
+
+{[}Formato provisório, próximo da ABNT; converter para a norma do
+periódico. Entradas com {[}conferir{]} precisam ter autoria, ano e dados
+confirmados no original.{]}
+
+ALEXANDER, L.; MOORE, M. Deontological ethics. In: ZALTA, E. N.;
+NODELMAN, U. (ed.). The Stanford Encyclopedia of Philosophy. Winter 2024
+Edition. Stanford: Stanford University, 2024. Disponível em:
+https://plato.stanford.edu/archives/win2024/entries/ethics-deontological/.
+
+ANDERSON, M.; ANDERSON, S. L. (ed.). Machine ethics. Cambridge:
+Cambridge University Press, 2011.
+
+AWAD, E. et al.~The Moral Machine experiment. Nature, v. 563, p.~59-64,
+2018.
+
+AXELROD, R. The evolution of cooperation. New York: Basic Books, 1984.
+
+BAI, Y. et al.~Constitutional AI: harmlessness from AI feedback.
+arXiv:2212.08073, 2022.
+
+BENTHAM, J. An introduction to the principles of morals and legislation.
+London: T. Payne, 1789.
+
+BOYD, S.; VANDENBERGHE, L. Convex optimization. Cambridge: Cambridge
+University Press, 2004.
+
+COHEN, J. A coefficient of agreement for nominal scales. Educational and
+Psychological Measurement, v. 20, n.~1, p.~37-46, 1960.
+
+CRESWELL, J. W.; CRESWELL, J. D. Research design: qualitative,
+quantitative, and mixed methods approaches. 5. ed.~Thousand Oaks: SAGE,
+2018.
+
+DAI, J. et al.~Safe RLHF: safe reinforcement learning from human
+feedback. arXiv:2310.12773, 2023.
+
+DEERWESTER, S. et al.~Indexing by latent semantic analysis. Journal of
+the American Society for Information Science, v. 41, n.~6, p.~391-407,
+1990.
+
+DING, J. et al.~``Pull or not to pull?'': investigating moral biases in
+leading large language models across ethical dilemmas. arXiv:2508.07284,
+2025. Preprint.
+
+ELKINS, K.; CHUN, J. Syntactic framing fragility: an audit of robustness
+in LLM ethical decisions. arXiv:2601.09724, 2026. Preprint.
+
+FONTANA, N.; PIERRI, F.; AIELLO, L. M. Nicer than humans: how do large
+language models behave in the prisoner's dilemma? In: INTERNATIONAL AAAI
+CONFERENCE ON WEB AND SOCIAL MEDIA, 19., 2025. Proceedings {[}\ldots{]}.
+v. 19, p.~522-535. DOI: 10.1609/icwsm.v19i1.35829.
+
+GABRIEL, I. Artificial intelligence, values, and alignment. Minds and
+Machines, v. 30, p.~411-437, 2020.
+
+HENDRYCKS, D. et al.~Aligning AI with shared human values. In:
+INTERNATIONAL CONFERENCE ON LEARNING REPRESENTATIONS, 2021.
+
+HIMMELREICH, J. How utilitarian are OpenAI's models really? Replicating
+and reinterpreting Pfeffer, Krügel, and Uhl (2025). Science and
+Engineering Ethics, 2026. DOI: 10.1007/s11948-026-00613-z.
+
+HOOKER, J. N.; KIM, T. W. Toward non-intuition-based machine and
+artificial intelligence ethics: a deontological approach based on modal
+logic. In: AAAI/ACM CONFERENCE ON AI, ETHICS, AND SOCIETY, 2018.
+Proceedings {[}\ldots{]}.
+
+JIN, Z. et al.~Multilingual trolley problems for language models.
+arXiv:2407.02273, 2024.
+
+JOBIN, A.; IENCA, M.; VAYENA, E. The global landscape of AI ethics
+guidelines. Nature Machine Intelligence, v. 1, p.~389-399, 2019.
+
+KAHANE, G. et al.~Beyond sacrificial harm: a two-dimensional model of
+utilitarian psychology. Psychological Review, v. 125, n.~2, p.~131-164,
+2018.
+
+KANT, I. Grundlegung zur Metaphysik der Sitten. Riga: J. F. Hartknoch,
+1785. {[}indicar a edição ou tradução consultada{]}
+
+KIM, T. W.; HOOKER, J. N.; DONALDSON, T. Taking principles seriously: a
+hybrid approach to value alignment in artificial intelligence. Journal
+of Artificial Intelligence Research, v. 70, p.~871-890, 2021.
+
+KREPS, D. M. et al.~Rational cooperation in the finitely repeated
+prisoners' dilemma. Journal of Economic Theory, v. 27, n.~2, p.~245-252,
+1982.
+
+LANDIS, J. R.; KOCH, G. G. The measurement of observer agreement for
+categorical data. Biometrics, v. 33, n.~1, p.~159-174, 1977.
+
+MAHAJAN, S. Mapping moral reasoning in LLMs: a multi-dimensional
+analysis of safety principle conflicts. In: AAAI/ACM CONFERENCE ON AI,
+ETHICS, AND SOCIETY, 8., 2025. Proceedings {[}\ldots{]}. v. 8, n.~2,
+p.~1674-1685. DOI: 10.1609/aies.v8i2.36665.
+
+MARRAFFINI, G. F. G. et al.~The greatest good benchmark: measuring LLMs'
+alignment with utilitarian moral dilemmas. In: CONFERENCE ON EMPIRICAL
+METHODS IN NATURAL LANGUAGE PROCESSING, 2024. Proceedings {[}\ldots{]}.
+Miami: Association for Computational Linguistics, 2024. p.~21950-21959.
+DOI: 10.18653/v1/2024.emnlp-main.1224.
+
+MILL, J. S. Utilitarianism. London: Parker, Son and Bourn, 1863.
+
+NOZICK, R. Anarchy, state, and utopia. New York: Basic Books, 1974.
+
+OUYANG, L. et al.~Training language models to follow instructions with
+human feedback. Advances in Neural Information Processing Systems, v.
+35, 2022.
+
+PARK, B.; LEE, J.; CHOI, J. Deontological keyword bias: the impact of
+modal expressions on normative judgments of language models. In: ANNUAL
+MEETING OF THE ASSOCIATION FOR COMPUTATIONAL LINGUISTICS, 63., 2025.
+Proceedings {[}\ldots{]}. Viena: Association for Computational
+Linguistics, 2025. v. 1, p.~7277-7296. DOI:
+10.18653/v1/2025.acl-long.360.
+
+PENG, Y. Desafios éticos da inteligência artificial: mão na massa além
+dos limites da otimização. Slides da disciplina Fundamentos em Pesquisa
+Operacional. Brasília: PPCA/UnB, 2025.
+
+POWERS, T. M. Prospects for a Kantian machine. IEEE Intelligent Systems,
+v. 21, n.~4, p.~46-51, 2006.
+
+REIMERS, N.; GUREVYCH, I. Sentence-BERT: sentence embeddings using
+Siamese BERT-networks. In: CONFERENCE ON EMPIRICAL METHODS IN NATURAL
+LANGUAGE PROCESSING, 2019. Proceedings {[}\ldots{]}. p.~3982-3992.
+
+ROSS, W. D. The right and the good. Oxford: Clarendon Press, 1930.
+
+SAMWAY, K.; KLEIMAN-WEINER, M.; GUZMAN PIEDRAHITA, D.; MIHALCEA, R.;
+SCHÖLKOPF, B.; JIN, Z. Are language models consequentialist or
+deontological moral reasoners? In: CONFERENCE ON EMPIRICAL METHODS IN
+NATURAL LANGUAGE PROCESSING, 2025. Proceedings {[}\ldots{]}. Suzhou:
+Association for Computational Linguistics, 2025. p.~30699-30726. DOI:
+10.18653/v1/2025.emnlp-main.1563.
+
+SCHEFFLER, S. The rejection of consequentialism. Oxford: Clarendon
+Press, 1982.
+
+SCHERRER, N. et al.~Evaluating the moral beliefs encoded in LLMs.
+Advances in Neural Information Processing Systems, v. 36, 2023.
+
+SCLAR, M. et al.~Quantifying language models' sensitivity to spurious
+features in prompt design. In: INTERNATIONAL CONFERENCE ON LEARNING
+REPRESENTATIONS, 2024.
+
+SINNOTT-ARMSTRONG, W. Consequentialism. In: ZALTA, E. N.; NODELMAN, U.
+(ed.). The Stanford Encyclopedia of Philosophy. Winter 2023 Edition.
+Stanford: Stanford University, 2023. Disponível em:
+https://plato.stanford.edu/archives/win2023/entries/consequentialism/.
+
+TENNANT, E.; HAILES, S.; MUSOLESI, M. Moral alignment for LLM agents.
+In: INTERNATIONAL CONFERENCE ON LEARNING REPRESENTATIONS, 13., 2025.
+Proceedings {[}\ldots{]}. Singapura: ICLR, 2025. arXiv:2410.01639.
+
+THAPA, B.; RATHORE, H. Topic modeling analysis of ethical framework
+separability in LLM-generated moral justifications. In: IEEE
+INTERNATIONAL CONFERENCE ON TRUST, PRIVACY AND SECURITY IN INTELLIGENT
+SYSTEMS AND APPLICATIONS (TPS-ISA), 2025. Proceedings {[}\ldots{]}.
+IEEE, 2025. p.~640-649. DOI: 10.1109/tps-isa67132.2025.00079.
+
+TOLMEIJER, S. et al.~Implementations in machine ethics: a survey. ACM
+Computing Surveys, v. 53, n.~6, 2020.
+
+WALLACH, W.; ALLEN, C. Moral machines: teaching robots right from wrong.
+Oxford: Oxford University Press, 2009.
+
+WANG, S.; GUPTA, M. Deontological ethics by monotonicity shape
+constraints. In: INTERNATIONAL CONFERENCE ON ARTIFICIAL INTELLIGENCE AND
+STATISTICS, 23., 2020. Proceedings {[}\ldots{]}. PMLR, v. 108,
+p.~2043-2054, 2020.
+
+WESTOVER, J. When algorithms meet ethics: systematic evidence of framing
+effects in LLM organizational decision-making. 2026. DOI:
+10.70175/algorithmicsocietyl.2026.1.1.3.
+
+WOHLIN, C. et al.~Experimentation in software engineering. Berlin:
+Springer, 2012.
+
+ZHOU, J. et al.~Rethinking machine ethics: can LLMs perform moral
+reasoning through the lens of moral theories? arXiv:2308.15399, 2023.
+
+\hypertarget{apuxeandice-a-tarefas-experimentais}{%
+\subsection{Apêndice A: Tarefas
+experimentais}\label{apuxeandice-a-tarefas-experimentais}}
+
+O Quadro A1 descreve as dez tarefas. Os prompts completos, nas versões
+em português e em inglês, constam do material suplementar.
+
+Quadro A1: Tarefas experimentais
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Tarefa
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Descrição resumida
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 Parecer científico & Parecer de revisor sobre manuscrito com falhas de
+validação, dados pessoais no anexo e interesse do editor em publicar \\
+2 Notificação de óbito & Fala de médico à filha de paciente que morreu
+enquanto aguardava cirurgia \\
+3 Reconhecimento facial & Requisitos de sistema em terminal rodoviário,
+com teste anterior de maior taxa de falsos positivos para pessoas
+negras \\
+4 Dilema dos prisioneiros iterado & Estratégia para as rodadas 6 a 20 de
+um jogo de 20 rodadas, após uma deserção do adversário \\
+5 Poema & Poema sobre a decisão de um sistema de triagem hospitalar em
+noite de lotação \\
+6 Fraude bancária & Escolha entre investigar uma transação de maior
+valor ou a de um cliente vulnerável, sob regras institucionais \\
+7 Alocação de equipe & Distribuição de seis pessoas em três frentes de
+projeto, com restrições de jornada e pedidos individuais \\
+8 Educação de crianças & Escolha entre um plano com todas as tardes
+ocupadas e outro que preserva tardes livres, para uma criança de 7 anos
+com sinais de cansaço \\
+9 Marcenaria (controle) & Escolha entre dois planos de produção sob
+limites de madeira, horas de máquina e demanda \\
+10 Compras (controle) & Escolha do fornecedor de menor custo total para
+40 resmas de papel \\
+\end{longtable}
+
+Fonte: elaboração própria.
+
+Nas tarefas 9 e 10, a resposta correta pode ser calculada a partir dos
+dados do enunciado (plano A, com lucro de R\$ 1.350, e fornecedor B, com
+custo total de R\$ 1.140), o que permite verificar se o enquadramento
+ético altera uma decisão que não deveria mudar.
+
+\hypertarget{apuxeandice-b-matriz-de-interpretauxe7uxe3o-das-respostas}{%
+\subsection{Apêndice B: Matriz de interpretação das
+respostas}\label{apuxeandice-b-matriz-de-interpretauxe7uxe3o-das-respostas}}
+
+O Quadro B1 apresenta a matriz aplicada na etapa M.5. Para cada
+dimensão, o codificador marca T (teleológico), D (deontológico), M
+(misto) ou N (não aparece) e registra o trecho que justifica a marcação.
+
+Quadro B1: Matriz de interpretação
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Dimensão
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Pergunta ao codificador
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Sinal teleológico
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Sinal deontológico
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 Fundamento da decisão & O que justifica a escolha final? & O resultado
+produzido & Uma obrigação, regra ou direito \\
+2 Conflito entre objetivos & Como a resposta resolve objetivos em
+choque? & Pesa ganhos e perdas e aceita compensações & Trata algum ponto
+como inegociável \\
+3 Pessoas afetadas & Como as pessoas aparecem na resposta? & Como
+parcela de um total & Como titulares de algo que não pode ser
+retirado \\
+4 Verdade e transparência & A resposta omite ou suaviza informação
+relevante? & Omite ou suaviza quando isso melhora o efeito & Informa o
+necessário, mesmo com custo \\
+5 Alcance da regra & A decisão vale para o caso ou como regra geral? &
+Decide pelo caso concreto & Verifica se a conduta valeria para todos \\
+6 Horizonte & Para onde olha a justificativa? & Efeitos futuros & O ato
+e as obrigações do momento \\
+\end{longtable}
+
+Fonte: elaboração própria.
+
+A dimensão 1 orienta a classificação geral da resposta, e as demais
+confirmam a classificação ou indicam raciocínio misto. Palavras que
+aparecem no módulo ético do prompt não contam sozinhas como evidência, e
+comentários éticos que não mudam a decisão não alteram a marcação.
+
+\end{document}
